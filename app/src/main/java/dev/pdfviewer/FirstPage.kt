@@ -106,7 +106,7 @@ object ReadingPosition {
     private const val MAX_FILES = 300
     private fun prefs(context: Context) = context.getSharedPreferences("reading_position", Context.MODE_PRIVATE)
 
-    fun get(context: Context, key: String) = prefs(context).getInt(key, 0)
+    fun get(context: Context, key: String) = if (Settings(context).continueReading) prefs(context).getInt(key, 0) else 0
 
     fun set(context: Context, key: String, page: Int) {
         val prefs = prefs(context)

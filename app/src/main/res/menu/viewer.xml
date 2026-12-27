@@ -9,4 +9,5 @@
     <item android:id="@+id/open_with" android:title="@string/open_with" app:showAsAction="never" />
     <item android:id="@+id/save_copy" android:title="@string/save_copy" app:showAsAction="never" />
     <item android:id="@+id/print" android:title="@string/print" app:showAsAction="never" />
+    <item android:id="@+id/settings" android:title="@string/settings" app:showAsAction="never" />
 </menu>

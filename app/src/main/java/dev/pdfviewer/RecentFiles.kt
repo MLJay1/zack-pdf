@@ -50,6 +50,7 @@ object RecentFiles {
 
     /** Called off the main thread once a file has opened fine. */
     @Synchronized fun add(context: Context, uri: Uri, info: DocInfo) {
+        if (!Settings(context).recentFiles) return
         val old = list(context)
         val known = old.firstOrNull { it.key == info.key }
         val item = try {
@@ -76,6 +77,11 @@ object RecentFiles {
         val items = old.filter { it.key != item.key }
         clean(context, old, items)
         save(context, items)
+    }
+
+    @Synchronized fun clear(context: Context) {
+        clean(context, list(context), emptyList())
+        save(context, emptyList())
     }
 
     private fun Item.at(time: Long) = Item(name, key, uri, time, copy)

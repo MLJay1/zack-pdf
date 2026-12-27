@@ -52,6 +52,7 @@ fun Activity.savePages(renders: PageRenders, pages: List<Int>, to: Uri) = saveTo
 
 private fun Activity.saveTo(to: Uri, write: (OutputStream) -> Unit) {
     val app = applicationContext
+    val strings = resources // in the chosen language
     thread(name = "save") {
         val message = try {
             requireNotNull(app.contentResolver.openOutputStream(to, "wt")).use(write)
@@ -60,13 +61,14 @@ private fun Activity.saveTo(to: Uri, write: (OutputStream) -> Unit) {
             Log.w(MainActivity.TAG, "save_failed", e)
             if (e is PdfFile.Unsupported) R.string.pages_unsupported else R.string.save_failed
         }
-        app.mainExecutor.execute { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+        app.mainExecutor.execute { Toast.makeText(app, strings.getText(message), Toast.LENGTH_SHORT).show() }
     }
 }
 
 /** Shares only [pages] (0-based) as a new PDF called [name]. */
 fun Activity.sharePages(renders: PageRenders, pages: List<Int>, name: String) {
     val app = applicationContext
+    val strings = resources // in the chosen language
     thread(name = "share") {
         try {
             val dir = File(app.cacheDir, "shared")
@@ -79,7 +81,7 @@ fun Activity.sharePages(renders: PageRenders, pages: List<Int>, name: String) {
         } catch (e: Exception) {
             Log.w(MainActivity.TAG, "share_failed", e)
             val message = if (e is PdfFile.Unsupported) R.string.pages_unsupported else R.string.save_failed
-            app.mainExecutor.execute { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+            app.mainExecutor.execute { Toast.makeText(app, strings.getText(message), Toast.LENGTH_SHORT).show() }
         }
     }
 }

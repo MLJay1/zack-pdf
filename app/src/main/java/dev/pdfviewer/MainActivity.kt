@@ -1,5 +1,6 @@
 package dev.pdfviewer
 
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.ColorMatrixColorFilter
@@ -15,6 +16,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import android.view.ViewStub
+import android.view.WindowManager
 import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -46,6 +48,8 @@ class MainActivity : FragmentActivity() {
     private var previewShown = false
     private var pagesToSave: List<Int>? = null
     private var fullscreen = false
+    private val settings by lazy { Settings(this) }
+    private var language = ""
     private var darkPages = false
     private var pageLabelPending = false
 
@@ -75,6 +79,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        Settings.languageOverride(base)?.let(::applyOverrideConfiguration)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val cold = !processUsed
         processUsed = true
@@ -93,6 +102,7 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContentView(R.layout.main)
+        if (!Settings.SYSTEM_LANGUAGES) language = settings.language
         toolbar = findViewById(R.id.toolbar)
         content = findViewById(R.id.content)
         pagesToSave = savedInstanceState?.getIntArray(PAGES_TO_SAVE)?.toList()
@@ -110,13 +120,14 @@ class MainActivity : FragmentActivity() {
 
         val doc = uri
         if (doc == null) {
-            toolbar.isVisible = false
+            toolbar.inflateMenu(R.menu.home)
+            toolbar.setOnMenuItemClickListener { openSettings() }
             home = findViewById<ViewStub>(R.id.home).inflate().also {
                 it.findViewById<View>(R.id.open).setOnClickListener { picker.launch(arrayOf(PDF)) }
             }
             return
         }
-        darkPages = settings.getBoolean(DARK_PAGES, false)
+        darkPages = settings.darkPagesNow
         content.setBackgroundColor(gapColor)
         if (savedInstanceState == null) {
             preview = FirstPageView(this, gapColor).also {
@@ -137,6 +148,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        if (!Settings.SYSTEM_LANGUAGES && settings.language != language) return recreate()
+        if (uri != null) applySettings()
         home?.let { showRecentFiles(it, ::openFile) }
     }
 
@@ -149,7 +162,21 @@ class MainActivity : FragmentActivity() {
     private val gapColor get() =
         if (darkPages) Color.BLACK else MaterialColors.getColor(content, com.google.android.material.R.attr.colorSurface)
 
-    private val settings get() = getSharedPreferences("settings", MODE_PRIVATE)
+    /** Also picks up what was changed on the settings screen in between. */
+    private fun applySettings() {
+        if (settings.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (settings.darkPagesNow == darkPages) return
+        darkPages = !darkPages
+        toolbar.menu.findItem(R.id.dark_pages).isChecked = darkPages
+        viewer?.setColors(if (darkPages) DARK else null)
+        content.setBackgroundColor(gapColor)
+    }
+
+    private fun openSettings(): Boolean {
+        startActivity(Intent(this, SettingsActivity::class.java))
+        return true
+    }
 
     private fun openFile(file: Uri) {
         startActivity(Intent(Intent.ACTION_VIEW, file, this, MainActivity::class.java).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
@@ -166,12 +193,10 @@ class MainActivity : FragmentActivity() {
             R.id.contents -> openContents()
             R.id.some_pages -> somePages()
             R.id.dark_pages -> {
-                darkPages = !darkPages
-                toolbar.menu.findItem(id).isChecked = darkPages
-                settings.edit().putBoolean(DARK_PAGES, darkPages).apply()
-                viewer?.setColors(if (darkPages) DARK else null)
-                content.setBackgroundColor(gapColor)
+                settings.darkPages = if (darkPages) Settings.DarkPages.OFF else Settings.DarkPages.ON
+                applySettings()
             }
+            R.id.settings -> openSettings()
             else -> return false
         }
         return true
@@ -355,7 +380,6 @@ class MainActivity : FragmentActivity() {
     companion object {
         const val TAG = "PdfSpeed"
         private const val PAGES_TO_SAVE = "pages_to_save"
-        private const val DARK_PAGES = "dark_pages"
 
         /** Turns brightness around but keeps colours: white paper becomes dark grey (18), black text light grey (230). */
         private val DARK = run {

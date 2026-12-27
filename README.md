@@ -9,6 +9,7 @@ A small, very fast PDF viewer for Android 12 and newer. It opens PDFs from any a
   <img src="assets/screenshots/contents.png" width="200" alt="Table of contents">
   <img src="assets/screenshots/dark-pages.png" width="200" alt="Dark pages">
   <img src="assets/screenshots/pages.png" width="200" alt="Share or save only certain pages">
+  <img src="assets/screenshots/settings.png" width="200" alt="Settings">
 </p>
 
 ## Features
@@ -23,7 +24,7 @@ A small, very fast PDF viewer for Android 12 and newer. It opens PDFs from any a
 - Share or save only certain pages, such as `1-3, 5`
 - Share, print, save a copy, open with another app
 - Password-protected files
-- English and German
+- Settings for language (English or German), light or dark theme, dark pages, keeping the screen on and recent files
 
 No ads, no tracking, and no internet permission.
 

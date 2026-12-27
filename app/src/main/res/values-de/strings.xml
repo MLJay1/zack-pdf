@@ -23,4 +23,23 @@
     <string name="print">Drucken</string>
     <string name="saved">Gespeichert</string>
     <string name="save_failed">Datei konnte nicht gespeichert werden</string>
+    <string name="settings">Einstellungen</string>
+    <string name="language">Sprache</string>
+    <string name="same_as_phone">Wie auf dem Handy</string>
+    <string name="theme">App-Design</string>
+    <string name="theme_light">Hell</string>
+    <string name="theme_dark">Dunkel</string>
+    <string name="off">Aus</string>
+    <string name="on">Ein</string>
+    <string name="dark_pages_with_theme">Wenn die App dunkel ist</string>
+    <string name="keep_screen_on">Bildschirm anlassen</string>
+    <string name="keep_screen_on_details">Solange eine PDF geöffnet ist</string>
+    <string name="continue_reading">Dort weiterlesen, wo du aufgehört hast</string>
+    <string name="continue_reading_details">Dateien auf der zuletzt gelesenen Seite öffnen</string>
+    <string name="remember_recent">Zuletzt geöffnete Dateien merken</string>
+    <string name="remember_recent_details">Auf dem Startbildschirm anzeigen</string>
+    <string name="clear_recent">Zuletzt geöffnete Dateien ausschalten?</string>
+    <string name="clear_recent_message">Dabei wird auch die aktuelle Liste geleert. Die Originaldateien bleiben, wo sie sind.</string>
+    <string name="turn_off">Ausschalten</string>
+    <string name="version">Version %1$s</string>
 </resources>

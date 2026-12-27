@@ -4,6 +4,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:localeConfig="@xml/languages"
         android:theme="@style/AppTheme">
         <activity
             android:name=".MainActivity"
@@ -21,6 +22,7 @@
                 <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
+        <activity android:name=".SettingsActivity" android:exported="false" />
         <!-- Hands out copies of recent files and extracted pages, one file at a time. -->
         <provider
             android:name="androidx.core.content.FileProvider"
