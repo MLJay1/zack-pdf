@@ -89,3 +89,7 @@ Page layout, zoom, search and selection come from Google's [Jetpack PDF viewer](
 | `RecentFiles.kt` | The start screen |
 
 What the app stores stays in its private cache, where Android may clear it at any time: drawn pages of slow files (up to 100 MB) and copies of recent files that other apps only lend for a moment (up to 25 MB each, 100 MB in total). Drawn pages of password-protected files are never stored.
+
+## License
+
+[MIT](LICENSE)
