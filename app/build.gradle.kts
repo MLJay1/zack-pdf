@@ -1,4 +1,9 @@
+import java.util.Properties
+
 plugins { id("com.android.application") }
+
+// The key every published version is signed with. It lives outside the repo, in ~/.android.
+val releaseKey = File(System.getProperty("user.home"), ".android/zack-pdf.p12")
 
 android {
     namespace = "dev.pdfviewer"
@@ -10,13 +15,25 @@ android {
         versionCode = 3
         versionName = "0.3"
     }
+    signingConfigs {
+        if (releaseKey.exists()) create("release") {
+            val secret = Properties().apply {
+                releaseKey.resolveSibling("zack-pdf.properties").inputStream().use { load(it) }
+            }.getProperty("password")
+            storeFile = releaseKey
+            storePassword = secret
+            keyAlias = "zack-pdf"
+            keyPassword = secret
+        }
+    }
     buildTypes {
         release {
-            // Optimised build, signed with the local debug key: this is what goes on the phone.
+            // Optimised build: this is what goes on the phone. Without the release key, the
+            // local debug key signs it, so anyone can build the app.
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     androidResources {

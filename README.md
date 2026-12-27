@@ -40,7 +40,19 @@ Cold start on a Fairphone 4, until the page is visible (median of 4 runs):
 
 ## Install
 
-There is no ready-made download yet. Build the app as described below, open a PDF from any app, and choose Zack PDF and "Always".
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="54" alt="Get it on Obtainium">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MLJay1/zack-pdf)
+
+[Obtainium](https://obtainium.imranr.dev) installs the app from this page and keeps it up to date. Tap the badge on your phone, or add `https://github.com/MLJay1/zack-pdf` in Obtainium.
+
+You can also download the APK from the [latest release](https://github.com/MLJay1/zack-pdf/releases/latest) and install it yourself.
+
+To make it the default, open a PDF from any app and choose Zack PDF and "Always".
+
+Every release is signed with the same key. Its SHA-256 fingerprint is:
+
+```
+45981e5aee30dcf43f31244007fabbb75b7aa90f624d6c71e3d328b527d1c615
+```
 
 ## Build
 
@@ -50,7 +62,7 @@ You need JDK 21 and the Android SDK (platform 37). Point `JAVA_HOME` and `ANDROI
 ./gradlew :app:assembleRelease
 ```
 
-The app ends up in `app/build/outputs/apk/release/`. It is signed with your local debug key, so an update only installs over a version built on the same computer.
+The app ends up in `app/build/outputs/apk/release/`. It is signed with your local debug key, so it does not install over a published version; uninstall that one first.
 
 On Windows, `dev.ps1` builds, installs and opens the app in one go. It expects the JDK and SDK in `%LOCALAPPDATA%\Android\jdk-21` and `%LOCALAPPDATA%\Android\Sdk`, and only installs on a Fairphone 4 or an emulator; change the device check in the script for other phones.
 
@@ -60,6 +72,16 @@ On Windows, `dev.ps1` builds, installs and opens the app in one go. It expects t
 .\dev.ps1 -Emulator
 .\dev.ps1 -Pair 192.168.1.5:37123  # pair a phone once for wireless debugging
 ```
+
+### Publish a version
+
+Raise `versionCode` and `versionName` in `app/build.gradle.kts`, commit and push, then run:
+
+```
+.\release.ps1 -Notes "What is new"
+```
+
+It runs the tests, builds the app, checks the signing key and creates the GitHub release that Obtainium picks up. `-Check` does everything except publishing. This needs the release key in `~/.android` and the [GitHub command line tool](https://cli.github.com).
 
 ## Test
 
