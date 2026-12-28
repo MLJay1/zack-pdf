@@ -14,10 +14,10 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
-import android.widget.FrameLayout
 import android.view.ViewStub
 import android.view.WindowManager
-import android.view.ViewTreeObserver
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
@@ -36,6 +36,7 @@ import kotlin.math.hypot
 
 class MainActivity : FragmentActivity() {
     private lateinit var toolbar: MaterialToolbar
+    private lateinit var bar: View
     private lateinit var content: FrameLayout
     private var home: View? = null
     private var preview: FirstPageView? = null
@@ -48,6 +49,9 @@ class MainActivity : FragmentActivity() {
     private var previewShown = false
     private var pagesToSave: List<Int>? = null
     private var fullscreen = false
+    private var topSpace = 0
+    private var bottomSpace = 0
+    private var keyboard = 0
     private val settings by lazy { Settings(this) }
     private var language = ""
     private var darkPages = false
@@ -104,16 +108,20 @@ class MainActivity : FragmentActivity() {
         setContentView(R.layout.main)
         if (!Settings.SYSTEM_LANGUAGES) language = settings.language
         toolbar = findViewById(R.id.toolbar)
+        bar = findViewById(R.id.bar)
         content = findViewById(R.id.content)
         pagesToSave = savedInstanceState?.getIntArray(PAGES_TO_SAVE)?.toList()
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { v, insets ->
-            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-            if (fullscreen) {
-                v.setPadding(cutout.left, 0, cutout.right, 0)
-            } else {
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            }
+            // The same with and without the system bars, so that fullscreen doesn't move the page.
+            val bars = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(bars.left, 0, bars.right, 0)
+            bar.setPadding(0, bars.top, 0, 0)
+            topSpace = bars.top + toolbar.layoutParams.height
+            bottomSpace = bars.bottom
+            if (uri == null) content.setPadding(0, topSpace, 0, bottomSpace)
+            preview?.topSpace = topSpace
+            keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            viewer?.setSpace(topSpace, bottomSpace, keyboard)
             insets
         }
         onBackPressedDispatcher.addCallback(this, closeSearch)
@@ -265,6 +273,7 @@ class MainActivity : FragmentActivity() {
                 downX = event.x
                 downY = event.y
                 tappedAt = 0
+                if (!fullscreen) area.top = topSpace
                 downWhileResting = area.contains(event.x.toInt(), event.y.toInt()) && viewer?.isResting == true
             }
             MotionEvent.ACTION_UP -> {
@@ -283,33 +292,23 @@ class MainActivity : FragmentActivity() {
         if (tappedAt == 0L || SystemClock.uptimeMillis() - tappedAt > 700 || viewer?.isTextSearchActive == true) return
         tappedAt = 0
         fullscreen = !fullscreen
-        keepPageInPlace()
-        toolbar.isVisible = !fullscreen
+        // Starts from wherever the toolbar is, so tapping again halfway turns it around.
+        bar.animate().cancel()
+        if (!fullscreen) bar.isVisible = true
+        bar.animate()
+            .translationY(if (fullscreen) -bar.height.toFloat() else 0f)
+            .setDuration(BAR_MS)
+            .setInterpolator(BAR_MOVE)
+            .withEndAction { bar.isVisible = !fullscreen }
         WindowCompat.getInsetsController(window, window.decorView).run {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (fullscreen) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
         }
-        ViewCompat.requestApplyInsets(findViewById(R.id.root))
-    }
-
-    /** The view grows and shrinks with the toolbar; the text being read should stay where it is. */
-    private fun keepPageInPlace() {
-        val until = SystemClock.uptimeMillis() + 700
-        val place = IntArray(2).also(content::getLocationInWindow)
-        var top = place[1]
-        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                content.getLocationInWindow(place)
-                if (place[1] != top) viewer?.shiftBy(place[1] - top)
-                top = place[1]
-                if (SystemClock.uptimeMillis() > until) content.viewTreeObserver.removeOnPreDrawListener(this)
-                return true
-            }
-        })
     }
 
     fun onPdfView() {
         if (darkPages) viewer?.setColors(DARK)
+        viewer?.setSpace(topSpace, bottomSpace, keyboard)
     }
 
     private fun onInfo(found: DocInfo) {
@@ -380,6 +379,8 @@ class MainActivity : FragmentActivity() {
     companion object {
         const val TAG = "PdfSpeed"
         private const val PAGES_TO_SAVE = "pages_to_save"
+        private const val BAR_MS = 250L
+        private val BAR_MOVE = PathInterpolator(0.2f, 0f, 0f, 1f)
 
         /** Turns brightness around but keeps colours: white paper becomes dark grey (18), black text light grey (230). */
         private val DARK = run {

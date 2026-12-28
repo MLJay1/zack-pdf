@@ -85,7 +85,15 @@ class FirstPageView(context: Context, private val background: Int) : View(contex
             invalidate()
         }
 
-    var pageTop = 0f
+    /** Kept free for the toolbar. */
+    var topSpace = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** Where the page starts, if not right below the toolbar. */
+    var pageTop: Float? = null
         set(value) {
             field = value
             invalidate()
@@ -95,7 +103,7 @@ class FirstPageView(context: Context, private val background: Int) : View(contex
         val page = bitmap ?: return
         canvas.drawColor(background)
         val scale = width.toFloat() / page.width
-        canvas.translate(0f, pageTop)
+        canvas.translate(0f, pageTop ?: topSpace.toFloat())
         canvas.scale(scale, scale)
         canvas.drawBitmap(page, 0f, 0f, paint)
     }

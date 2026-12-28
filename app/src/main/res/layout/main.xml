@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The page fills the whole screen and the toolbar slides over it, so nothing changes size in fullscreen. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:orientation="vertical">
-
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:subtitleTextAppearance="?attr/textAppearanceBodySmall"
-        app:titleTextAppearance="?attr/textAppearanceTitleMedium" />
+    android:background="?attr/colorSurface">
 
     <FrameLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent">
 
         <FrameLayout
             android:id="@+id/pdf_container"
@@ -31,4 +23,21 @@
             android:layout_height="match_parent"
             android:layout="@layout/home" />
     </FrameLayout>
-</LinearLayout>
+
+    <!-- Reaches behind the status bar. -->
+    <FrameLayout
+        android:id="@+id/bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurface"
+        android:clickable="true"
+        android:focusable="false">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:subtitleTextAppearance="?attr/textAppearanceBodySmall"
+            app:titleTextAppearance="?attr/textAppearanceTitleMedium" />
+    </FrameLayout>
+</FrameLayout>
